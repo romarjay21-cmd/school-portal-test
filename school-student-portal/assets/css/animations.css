@@ -1,0 +1,149 @@
+/* =============================================================================
+   School Student Portal — animations.css
+   Requirements: 12.1, 12.2, 12.3, 12.4, 12.5
+
+   All keyframe animations and motion-based transitions are wrapped in
+   @media (prefers-reduced-motion: no-preference) so they are automatically
+   skipped when the OS or browser has "reduce motion" enabled (Req 12.5).
+
+   Fallback: outside the media query, elements are set to their final visible
+   state so content is always accessible without animation.
+
+   Table of Contents
+   -----------------
+   1.  Fallback — visible state without animation
+   2.  Keyframe definitions
+   3.  Animation classes (guarded by prefers-reduced-motion)
+   4.  Nav hover reinforcement (guarded by prefers-reduced-motion)
+   ============================================================================= */
+
+
+/* =============================================================================
+   1. Fallback — visible state without animation
+   Ensures elements are fully visible even when motion is disabled or the
+   browser does not support CSS animations (Req 12.5).
+   ============================================================================= */
+
+/* Page entrance — main content is visible by default */
+main.fade-in {
+  opacity: 1;
+}
+
+/* Modal overlay — visible state is handled by .modal-open in main.css;
+   the inner .modal is at its final scale by default */
+.modal-overlay.modal-open .modal {
+  transform: scale(1);
+  opacity: 1;
+}
+
+/* Feedback messages — visible by default */
+.slide-down {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+
+/* =============================================================================
+   2. Keyframe definitions
+   ============================================================================= */
+
+/* Req 12.1 — Page entrance: opacity 0→1 with a subtle upward drift */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Req 12.3 — Modal scale-and-fade: scale 0.95→1, opacity 0→1 */
+@keyframes modalOpen {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Req 12.4 — Form feedback slide-down: translateY -10px→0, opacity 0→1 */
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* =============================================================================
+   3. Animation classes — guarded by prefers-reduced-motion (Req 12.5)
+   ============================================================================= */
+
+@media (prefers-reduced-motion: no-preference) {
+
+  /* --- Req 12.1: Page entrance fade-in ---
+     JS (transitions.js) adds .fade-in to <main> on DOMContentLoaded.
+     The element starts invisible (opacity: 0) and animates to full opacity
+     with a slight upward translateY for a polished entrance. */
+  main.fade-in {
+    animation: fadeIn 400ms var(--transition-slow, ease) both;
+  }
+
+  /* --- Req 12.3: Modal scale-and-fade ---
+     JS (transitions.js) adds .modal-open to .modal-overlay.
+     The inner .modal element plays the scale-and-fade keyframe.
+     main.css already handles the overlay opacity transition; this file
+     adds the keyframe-driven entrance for the dialog box itself. */
+  .modal-overlay.modal-open .modal {
+    animation: modalOpen 300ms ease both;
+  }
+
+  /* --- Req 12.4: Form feedback slide-down ---
+     JS (transitions.js) adds .slide-down to feedback message elements
+     (.alert, .field-error, or any element used for form responses). */
+  .slide-down {
+    animation: slideDown 300ms ease both;
+  }
+
+}
+
+
+/* =============================================================================
+   4. Nav hover highlight reinforcement — guarded by prefers-reduced-motion
+   Requirements: 12.2 (highlight transition ≤ 150ms)
+
+   main.css already declares `transition: background-color 150ms ease` on
+   .nav-links__anchor. This block reinforces that timing and adds a subtle
+   opacity pulse so the hover feels snappy and intentional. No new transition
+   duration is introduced — the 150ms cap from Req 12.2 is preserved.
+   ============================================================================= */
+
+@media (prefers-reduced-motion: no-preference) {
+
+  /* Ensure the transition timing matches the design token (--transition-base)
+     and stays within the 150ms requirement. */
+  .nav-links__anchor {
+    transition:
+      background-color var(--transition-base, 150ms ease),
+      color            var(--transition-base, 150ms ease),
+      opacity          var(--transition-base, 150ms ease);
+  }
+
+  /* Logout link — same 150ms cap */
+  .nav-logout {
+    transition:
+      background-color var(--transition-base, 150ms ease),
+      border-color     var(--transition-base, 150ms ease),
+      color            var(--transition-base, 150ms ease);
+  }
+
+}

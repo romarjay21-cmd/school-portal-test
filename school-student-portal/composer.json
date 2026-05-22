@@ -1,0 +1,16 @@
+{
+    "name": "school-student-portal/app",
+    "description": "School Student Portal",
+    "type": "project",
+    "require-dev": {
+        "phpunit/phpunit": "^10.0"
+    },
+    "autoload": {
+        "files": [
+            "includes/validator.php"
+        ]
+    },
+    "config": {
+        "optimize-autoloader": true
+    }
+}
